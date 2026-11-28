@@ -34,7 +34,7 @@ export const RELIABILITY_TIERS: ReliabilityTier[] = [
     label: "30-day",
     days: 30,
     estimatedAccuracy: 30,
-    notes: "Use climate/history guidance, not day-level trust.",
+    notes: "Use climate and past rainfall for planning; do not treat this as a day-level forecast.",
     reliesOnHistory: true,
   },
 ];

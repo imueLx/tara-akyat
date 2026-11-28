@@ -8,7 +8,7 @@ const footerSections = [
     links: getFooterExploreLinks(),
   },
   {
-    title: "Trust",
+    title: "About & sources",
     links: [
       { href: "/about", label: "About Tara Akyat" },
       { href: "/methodology", label: "Methodology" },
@@ -41,6 +41,9 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
+        <p className="text-xs text-slate-500 sm:col-span-3">
+          Built by <span className="font-semibold text-slate-700">im.uelx</span>.
+        </p>
       </div>
     </footer>
   );

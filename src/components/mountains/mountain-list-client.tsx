@@ -7,6 +7,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DifficultyPill } from "@/components/mountains/difficulty-pill";
 import { difficultyBand, difficultyRangeLabel, type DifficultyBand } from "@/lib/difficulty";
 import { getMountainImageLoadingProps, getMountainImageObjectPosition } from "@/lib/mountain-image";
+import { formatCompactMountainMonthWindow } from "@/lib/mountain-page-content";
 import { getCommunityTipByMountainId, getTipsByMountainId } from "@/lib/mountains";
 import { getMountainImageAlt } from "@/lib/seo";
 import type { Mountain } from "@/types/hiking";
@@ -63,8 +64,6 @@ const sortOptions: SortConfig[] = [
     description: "Use your app's current references as a popularity signal.",
   },
 ];
-
-const monthOrder = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 function SearchIcon() {
   return (
@@ -132,24 +131,8 @@ function getSortHeading(sortBy: SortOption): string {
   return "By difficulty";
 }
 
-function formatMonthShort(month: string): string {
-  return month.slice(0, 3);
-}
-
 function formatBestMonthsWindow(months: string[]): string {
-  const ordered = [...months].sort(
-    (a, b) => monthOrder.indexOf(a as (typeof monthOrder)[number]) - monthOrder.indexOf(b as (typeof monthOrder)[number]),
-  );
-
-  if (ordered.length === 0) {
-    return "Year-round";
-  }
-
-  if (ordered.length === 1) {
-    return formatMonthShort(ordered[0]);
-  }
-
-  return `${formatMonthShort(ordered[0])} - ${formatMonthShort(ordered[ordered.length - 1])}`;
+  return formatCompactMountainMonthWindow(months);
 }
 
 function FilterIcon() {
@@ -183,13 +166,12 @@ function MountainCard({ mountain, eagerLoad = false }: { mountain: Mountain; eag
   const shouldEagerLoad = eagerLoad || isPlaceholderImage;
   const imageLoadingProps = getMountainImageLoadingProps(shouldEagerLoad);
   const bestMonthsWindow = formatBestMonthsWindow(mountain.best_months);
-  const band = difficultyBand(mountain.difficulty_score);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.96))] p-3 shadow-[0_16px_36px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_24px_48px_rgba(15,23,42,0.14)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,252,0.96))] p-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition duration-300 hover:border-slate-300 hover:shadow-[0_16px_32px_rgba(15,23,42,0.1)] sm:rounded-[22px] sm:p-3 sm:shadow-[0_16px_36px_rgba(15,23,42,0.08)] sm:hover:-translate-y-1">
       <div className="pointer-events-none absolute inset-x-8 top-0 h-20 rounded-b-[28px] bg-sky-100/40 blur-2xl transition duration-300 group-hover:bg-sky-100/60" />
 
-      <div className="relative h-44 w-full overflow-hidden rounded-[16px] bg-slate-100 sm:h-48">
+      <div className="relative h-40 w-full overflow-hidden rounded-[14px] bg-slate-100 sm:h-48 sm:rounded-[16px]">
         <Link href={`/mountains/${mountain.slug}`} aria-label={`Open ${mountain.name}`} className="absolute inset-0 z-10">
           <span className="sr-only">Open {mountain.name}</span>
         </Link>
@@ -219,33 +201,22 @@ function MountainCard({ mountain, eagerLoad = false }: { mountain: Mountain; eag
       </div>
 
       <div className="relative mt-3 flex flex-1 flex-col px-1">
-        <div className="flex flex-wrap gap-2">
-          <span className="rounded-[999px] border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600">
-            {band}
-          </span>
-          <span className="rounded-[999px] border border-sky-200/70 bg-sky-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-800">
-            Best {bestMonthsWindow}
-          </span>
-        </div>
+        <span className="w-fit rounded-[999px] border border-sky-200/70 bg-sky-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-800">
+          Best {bestMonthsWindow}
+        </span>
 
-        <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-700">{mountain.summary}</p>
+        <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-700 sm:mt-3 sm:line-clamp-3 sm:leading-6">{mountain.summary}</p>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <div className="rounded-[16px] border border-slate-200/80 bg-white px-3 py-3 shadow-[0_6px_18px_rgba(15,23,42,0.04)]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Elevation</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-slate-950">{mountain.elevation_m.toLocaleString()} m</p>
-          </div>
-          <div className="rounded-[16px] border border-slate-200/80 bg-white px-3 py-3 shadow-[0_6px_18px_rgba(15,23,42,0.04)]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Season</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-slate-950">{bestMonthsWindow}</p>
-          </div>
+        <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-2.5">
+          <span className="text-xs text-slate-500">Elevation</span>
+          <span className="text-sm font-semibold tracking-tight text-slate-900">{mountain.elevation_m.toLocaleString()} m</span>
         </div>
 
         <div className="mt-auto pt-4">
           <Link
             href={`/mountains/${mountain.slug}`}
             aria-label={`View ${mountain.name} guide`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 transition hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-900 transition hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2"
           >
             <span>View details</span>
             <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-600">
@@ -410,6 +381,10 @@ export function MountainListClient({
     0,
   );
   const hasActiveFilters = query.trim().length > 0 || region !== "All" || difficulty !== "All";
+  const resultCountLabel = sorted.length === mountains.length
+    ? `${sorted.length} ${sorted.length === 1 ? "mountain" : "mountains"}`
+    : `${sorted.length} of ${mountains.length} mountains`;
+
   function clearFilters() {
     setQuery("");
     setRegion("All");
@@ -888,12 +863,12 @@ export function MountainListClient({
               <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{pageTitle}</h1>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{sorted.length} mountains</span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{resultCountLabel}</span>
               {hasActiveFilters ? (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
+                  className="inline-flex min-h-11 items-center rounded-full border border-stone-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
                 >
                   Clear
                 </button>

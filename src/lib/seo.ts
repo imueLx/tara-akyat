@@ -89,11 +89,11 @@ export function getBrowsePageDescription(mountainCount: number, regions: string[
 }
 
 export function getHomeMetaDescription(mountainCount: number, regions: string[]): string {
-  return `Plan Philippine hikes with date-based weather checks, beginner mountain guides, and best-month planning for ${mountainCount} mountains across ${regions.join(", ")}. Built for trip planning—not generic city forecasts.`;
+  return `Check date-based hiking weather for ${mountainCount} Philippine mountains across ${regions.join(", ")}. Compare rain, wind, and forecast reliability before you climb.`;
 }
 
 export function getHomePageTitle(): string {
-  return "Philippines Hiking Planner — Beginner Guides & Weather by Date";
+  return "Philippines Hiking Weather Planner";
 }
 
 export function getRegionPageDescription(region: string, mountainCount: number): string {
@@ -145,29 +145,20 @@ export function getMountainPageTitle(mountain: Mountain): string {
 
 export function getMountainMetaDescription(mountain: Mountain): string {
   const bestMonthsWindow = formatBestMonthsWindow(mountain.best_months);
-  const bestMonthsSnippet = bestMonthsWindow ? ` Best hiking window: ${bestMonthsWindow}.` : "";
+  const bestMonthsSnippet = bestMonthsWindow ? ` Best months to hike: ${bestMonthsWindow}.` : "";
   const beginnerSnippet = isBeginnerMountain(mountain) ? " Often picked for beginner hikes in the Philippines." : "";
 
   return `${mountain.name} hiking guide for ${formatMountainLocation(mountain)}.${beginnerSnippet} Plan your climb with best months, ${mountain.difficulty.toLowerCase()} difficulty (${mountain.difficulty_score}/9), elevation, and date-based weather checks before you go.${bestMonthsSnippet}`;
 }
 
-export function getHomeSearchKeywords(featuredMountainNames: string[]): string[] {
+export function getHomeSearchKeywords(): string[] {
   return [
-    "Philippines hiking planner",
-    "hiking for beginners Philippines",
-    "beginner hike Philippines",
-    "beginner mountain hikes Philippines",
     "Philippines hiking weather",
     "hiking weather by date",
-    "uulan ba bukas",
-    "uulan ba sa bundok",
-    "safe ba mag hike bukas",
-    "weather check bago mag hike",
-    ...featuredMountainNames.flatMap((name) => [
-      `${name} hiking guide`,
-      `best months sa ${name}`,
-      `uulan ba sa ${name}`,
-    ]),
+    "Philippine mountain guides",
+    "beginner hikes Philippines",
+    "uulan ba sa bundok bukas",
+    "weather check bago mag-hike",
   ];
 }
 
@@ -178,6 +169,7 @@ export function getMountainSearchKeywords(mountain: Mountain): string[] {
     `best months sa ${mountain.name}`,
     `${mountain.name} hiking weather`,
     `uulan ba sa ${mountain.name}`,
+    `safe ba mag-hike sa ${mountain.name}`,
     `${mountain.name} difficulty`,
     `${mountain.name} elevation`,
     `${mountain.name} hike planning`,

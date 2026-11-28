@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import { MountainFinder, type MountainFinderOption } from "@/components/mountains/mountain-finder";
 import { WeatherDetailsSkeleton, WeatherResultSkeleton } from "@/components/mountains/weather-result-skeleton";
+import { WeatherSourceNote } from "@/components/mountains/weather-source-note";
 import { RecommendationPill } from "@/components/mountains/recommendation-pill";
 import { RainAmountDisplay } from "@/components/mountains/rain-amount-display";
 import { RainHistoryCard } from "@/components/mountains/rain-history-card";
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { differenceInDays, formatISODate, isValidDate } from "@/lib/date";
 import { getMountainImageLoadingProps, getMountainImageObjectPosition } from "@/lib/mountain-image";
+import { formatCompactMountainMonthWindow } from "@/lib/mountain-page-content";
 import { getMountainImageAlt } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { getWeatherClientCache, setWeatherClientCache } from "@/lib/weather/client-cache";
@@ -68,7 +70,6 @@ type GuidanceTone = {
   chipClassName: string;
 };
 
-const monthOrder = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 const QUICK_PICK_SLUGS = ["mt-pulag", "mt-ulap", "mt-apo", "mt-daraitan"] as const;
 
 type MissingPlannerRequirement = "mountain" | "date";
@@ -190,24 +191,12 @@ function normalizeMountainSearch(value: string): string {
     .trim();
 }
 
-function formatMonthShort(month: string): string {
-  return month.slice(0, 3);
-}
-
 function formatBestMonthsWindow(months?: string[]): string | null {
   if (!months || months.length === 0) {
     return null;
   }
 
-  const ordered = [...months].sort(
-    (a, b) => monthOrder.indexOf(a as (typeof monthOrder)[number]) - monthOrder.indexOf(b as (typeof monthOrder)[number]),
-  );
-
-  if (ordered.length === 1) {
-    return formatMonthShort(ordered[0]);
-  }
-
-  return `${formatMonthShort(ordered[0])} - ${formatMonthShort(ordered[ordered.length - 1])}`;
+  return formatCompactMountainMonthWindow(months);
 }
 
 function resultSummary(result: WeatherCheckResult): string {
@@ -240,14 +229,14 @@ function reliabilityTone(accuracy: number): string {
 
 function reliabilityMeaning(accuracy: number): string {
   if (accuracy >= 85) {
-    return "Reliable enough for final go or no-go decisions.";
+    return "Near-term forecasts are generally useful for final go/no-go planning.";
   }
 
   if (accuracy >= 65) {
-    return "Useful for planning, but still worth rechecking closer to the date.";
+    return "Useful for planning, but recheck closer to your hike.";
   }
 
-  return "Use this only as advance guidance, not a final hike decision.";
+  return "Use this only as early planning guidance, not a final hike decision.";
 }
 
 function cardTone(result: WeatherCheckResult): string {
@@ -489,7 +478,7 @@ function RainMetricCard({
             <span className="mt-0.5 text-base leading-none text-slate-700" aria-hidden="true">
               {icon}
             </span>
-            <p className="max-w-[6rem] text-[11px] uppercase leading-5 tracking-[0.14em] text-slate-500">Trail rain</p>
+            <p className="max-w-[6rem] text-[11px] uppercase leading-5 tracking-[0.14em] text-slate-500">Expected rain</p>
           </div>
           <span className={`inline-flex w-fit shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none ${tone.pillClassName}`}>
             {tone.label}
@@ -621,7 +610,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
   const hasMountainOnly = Boolean(selectedMountain) && !hasSelectedDate;
   const confidenceHint =
     daysAhead === null
-      ? "Pick a date to see forecast trust and planning range."
+      ? "Pick a date to see forecast confidence and planning range."
       : daysAhead <= 7
       ? "Best range for go or no-go planning."
       : daysAhead <= 15
@@ -870,7 +859,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
             </DialogTitle>
             <DialogDescription className="leading-6">
               {missingRequirements.length === 2
-                ? "Set up your hike first, then we’ll run the forecast and trust check."
+                ? "Set up your hike first, then we’ll check the forecast confidence."
                 : missingRequirements[0] === "mountain"
                   ? "Select the mountain you want to check before we run the forecast."
                   : "Pick the date you plan to hike so we can calculate the right forecast range."}
@@ -909,27 +898,27 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
       </p>
 
       <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
-        <div className="border-b border-border bg-[linear-gradient(180deg,rgba(224,242,254,0.35)_0%,var(--card)_55%)] px-4 py-6 sm:px-8 sm:py-8">
+        <div className="border-b border-border bg-[linear-gradient(180deg,rgba(224,242,254,0.35)_0%,var(--card)_55%)] px-4 py-4 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-2xl">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">Hike planner</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">Philippines hiking planner</p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:mt-2 sm:text-3xl">
                   Check hiking weather
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                </h1>
+                <p className="mt-1.5 max-w-xl text-sm leading-5 text-muted-foreground sm:mt-2 sm:leading-6">
                   Search {mountains.length} Philippine mountains, pick your date, and get a trail-specific forecast read.
                 </p>
               </div>
               <Link
                 href="/mountains"
-                className="inline-flex shrink-0 items-center rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary"
+                className="hidden shrink-0 items-center rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary sm:inline-flex"
               >
                 Browse all
               </Link>
             </div>
 
-            <div className="mt-8 space-y-6">
+            <div className="mt-5 space-y-5 sm:mt-8 sm:space-y-6">
               <div>
                 <label htmlFor="home-mountain-search" className="mb-2 block text-sm font-semibold text-foreground">
                   1. Choose a mountain
@@ -944,14 +933,18 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
 
                 <div className="mt-3">
                   <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Popular picks</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div
+                    role="group"
+                    aria-label="Popular mountain picks"
+                    className="mt-2 flex snap-x gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
                     {quickPickMountains.map((mountain) => (
                       <button
                         key={mountain.id}
                         type="button"
                         onClick={() => onMountainPickerChange(mountain.id, mountain.name)}
                         className={cn(
-                          "rounded-full border px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                          "min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                           mountainId === mountain.id
                             ? "border-sky-300 bg-sky-100 text-sky-950"
                             : "border-border bg-card text-foreground hover:border-sky-200 hover:bg-sky-50/70",
@@ -971,7 +964,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                   </label>
                   {selectedReliability ? (
                     <span className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${reliabilityTone(selectedReliability.estimatedAccuracy)}`}>
-                      {selectedReliability.label} · {selectedReliability.estimatedAccuracy}%
+                      {selectedReliability.label} · {selectedReliability.estimatedAccuracy}% confidence
                     </span>
                   ) : (
                     <span className="rounded-full border border-dashed border-border bg-secondary px-3 py-1 text-[11px] font-semibold text-muted-foreground">
@@ -1019,7 +1012,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-dashed border-border bg-secondary/20 px-4 py-4 text-center">
+                <div className="hidden rounded-2xl border border-dashed border-border bg-secondary/20 px-4 py-4 text-center sm:block">
                   <p className="text-sm font-semibold text-foreground">Start with your next hike</p>
                   <p className="mt-1 text-sm text-muted-foreground">Choose a mountain above to preview it here.</p>
                 </div>
@@ -1135,6 +1128,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
             <WeatherResultSkeleton className="space-y-3" label="Checking hiking weather" />
           ) : result ? (
             <div className="space-y-4" aria-live="polite" aria-atomic="true">
+              <WeatherSourceNote />
               <article ref={primaryDecisionRef} className={`overflow-hidden rounded-[22px] border p-5 shadow-sm ${cardTone(result)}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -1142,7 +1136,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                       <SectionIcon>
                         <SparklesIcon />
                       </SectionIcon>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">Primary decision</p>
+                      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">Hike-day outlook</p>
                     </div>
                     <p className="mt-3 text-sm font-medium text-slate-600">{formatReadableDate(result.date)}</p>
                     <h4 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
@@ -1185,8 +1179,8 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                       <CloudSunIcon />
                     </SectionIcon>
                     <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">Weather diagnostics</p>
-                      <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Main forecast · Open-Meteo</p>
+                      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">Weather details</p>
+                      <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Forecast source · Open-Meteo</p>
                     </div>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3">
@@ -1210,7 +1204,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                       icon={<WindIcon />}
                     />
                     <MetricCard
-                      title="Feels like"
+                      title="Feels-like temp"
                       value={String(result.metrics.apparentTemperatureMax)}
                       unit="°C"
                       tone={metricGuides.feelsLike}
@@ -1227,16 +1221,18 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                       <SectionIcon>
                         <ShieldIcon />
                       </SectionIcon>
-                      <p className="text-sm font-semibold text-slate-950">How reliable</p>
+                      <p className="text-sm font-semibold text-slate-950">Forecast confidence</p>
                     </div>
                     <p className="ml-10 text-xs text-slate-500">{result.reliability.selectedLabel} outlook</p>
                   </div>
                   <span className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${reliabilityTone(result.reliability.estimatedAccuracy)}`}>
-                    {result.reliability.estimatedAccuracy >= 85 ? "High trust" : result.reliability.estimatedAccuracy >= 65 ? "Moderate trust" : "Low trust"}
+                    {result.reliability.estimatedAccuracy >= 85 ? "High" : result.reliability.estimatedAccuracy >= 65 ? "Moderate" : "Low"}
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-semibold tracking-tight text-slate-950">{result.reliability.estimatedAccuracy}% forecast trust</p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{reliabilityMeaning(result.reliability.estimatedAccuracy)}</p>
+                <p className="mt-4 text-3xl font-semibold tracking-tight text-slate-950">{result.reliability.estimatedAccuracy}% estimated forecast confidence</p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {reliabilityMeaning(result.reliability.estimatedAccuracy)} This score is not a percentage chance of safe conditions.
+                </p>
               </article>
 
               <section className="rounded-[22px] border border-slate-200/80 bg-[linear-gradient(180deg,#ffffff_0%,#fbfdff_100%)] p-4 shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
@@ -1328,7 +1324,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                               />
                             ) : (
                               <>
-                                <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Trail rain</p>
+                                <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Expected rain</p>
                                 <p className="mt-1 text-base font-semibold text-slate-950">--</p>
                               </>
                             )}
@@ -1371,10 +1367,10 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
               </div>
             </div>
           ) : (
-            <div className="flex min-h-[320px] items-center justify-center rounded-[20px] border border-dashed border-border bg-card px-6 py-8 text-center shadow-sm sm:min-h-[380px]">
+            <div className="flex min-h-[180px] items-center justify-center rounded-[20px] border border-dashed border-border bg-card px-5 py-6 text-center shadow-sm sm:min-h-[380px] sm:px-6 sm:py-8">
               <div className="max-w-md">
                 <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Ready to check</p>
-                <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">Your weather result will appear here.</p>
+                <p className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:mt-3 sm:text-2xl">Your weather result will appear here.</p>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   Search for a mountain above, pick your hike date, then tap check hiking weather.
                 </p>

@@ -112,7 +112,7 @@ export default function AboutPage() {
       </section>
       <SectionCard className="mt-5">
         <SectionHeader
-          eyebrow="Trust Layer"
+          eyebrow="Transparency"
           title="How the site stays transparent"
           description="These pages explain how the app works and where its mountain content comes from."
         />

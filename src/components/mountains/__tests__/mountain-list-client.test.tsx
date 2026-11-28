@@ -216,6 +216,7 @@ describe("MountainListClient", () => {
       expect(screen.getByText("Mt. Batulao")).toBeInTheDocument();
       expect(screen.getByText("Mt. Ulap")).toBeInTheDocument();
       expect(screen.queryByText("Mt. Apo")).not.toBeInTheDocument();
+      expect(screen.getByText("2 of 3 mountains")).toBeInTheDocument();
     });
   });
 

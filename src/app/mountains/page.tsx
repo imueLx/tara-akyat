@@ -14,6 +14,7 @@ const mountains = getMountains();
 const regions = getRegions();
 const mountainCount = mountains.length;
 const browsePageTitle = "Philippine Mountain Guides and Hiking Planner";
+const browsePageHeading = "Explore Philippine mountains";
 const browsePageDescription = getBrowsePageDescription(mountainCount, regions);
 
 export const metadata: Metadata = {
@@ -98,7 +99,7 @@ export default function MountainsBrowsePage() {
       <MountainListClient
         mountains={mountains}
         regions={regions}
-        pageTitle={browsePageTitle}
+        pageTitle={browsePageHeading}
         initialRegion="Luzon"
         initialDifficulty="Beginner"
         initialSortBy="popular"

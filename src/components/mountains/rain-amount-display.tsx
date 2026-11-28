@@ -34,7 +34,7 @@ function RainGauge({
 
 export function RainAmountDisplay({ valueMm, variant = "metric", className = "" }: Props) {
   const impact = getTrailRainImpact(valueMm);
-  const gaugeLabel = `${impact.label}. ${formatGaugeRating(impact.gaugeSegments)} trail rain.`;
+  const gaugeLabel = `${impact.label}. Expected rain impact: ${impact.gaugeSegments} out of 5.`;
   const labelClass =
     variant === "compact" ? "text-sm font-semibold text-slate-950" : "text-base font-semibold leading-tight sm:text-lg";
 

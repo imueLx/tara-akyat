@@ -13,8 +13,10 @@ export function HomePlannerShell({ mountainCount }: Props) {
           <div className="mx-auto max-w-2xl">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">Hike planner</p>
-                <Skeleton className="mt-2 h-9 w-64 max-w-full" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">Philippines hiking planner</p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:mt-2 sm:text-3xl">
+                  Check hiking weather
+                </h1>
                 <Skeleton className="mt-2 h-4 w-full max-w-md" />
               </div>
               <Skeleton className="h-9 w-24 rounded-full" />

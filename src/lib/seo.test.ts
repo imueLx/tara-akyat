@@ -6,15 +6,19 @@ import {
   getDifficultyPageDescription,
   getDifficultyPageTitle,
   getDifficultySearchKeywords,
+  getHomeMetaDescription,
   getHomePageTitle,
+  getHomeSearchKeywords,
   getMountainImageAlt,
   getMountainMetaDescription,
   getMountainPageTitle,
+  getMountainSearchKeywords,
   isBeginnerMountain,
 } from "@/lib/seo";
 
 describe("seo helpers", () => {
   const mtUlap = getMountains().find((mountain) => mountain.slug === "mt-ulap");
+  const mtTimbak = getMountains().find((mountain) => mountain.slug === "mt-timbak");
 
   it("builds descriptive mountain image alt text", () => {
     expect(
@@ -44,7 +48,18 @@ describe("seo helpers", () => {
     expect(getMountainPageTitle(mtUlap)).toContain("Mt. Ulap Hiking Guide");
     expect(getMountainPageTitle(mtUlap)).toContain("Best Months");
     expect(getMountainMetaDescription(mtUlap)).toContain("beginner hikes");
+    expect(getMountainSearchKeywords(mtUlap)).toContain("safe ba mag-hike sa Mt. Ulap");
     expect(isBeginnerMountain(mtUlap)).toBe(true);
+  });
+
+  it("keeps a year-crossing best-month window accurate in search metadata", () => {
+    expect(mtTimbak).toBeDefined();
+    if (!mtTimbak) {
+      return;
+    }
+
+    expect(getMountainPageTitle(mtTimbak)).toContain("December to February");
+    expect(getMountainMetaDescription(mtTimbak)).toContain("Best months to hike: December to February.");
   });
 
   it("builds beginner hub metadata around search intent", () => {
@@ -53,7 +68,15 @@ describe("seo helpers", () => {
     expect(getDifficultySearchKeywords("beginner", "Beginner")).toContain("hiking for beginners Philippines");
   });
 
-  it("uses a home title focused on planning and beginner guides", () => {
-    expect(getHomePageTitle()).toContain("Beginner Guides");
+  it("keeps home metadata concise and focused on hiking weather", () => {
+    const title = getHomePageTitle();
+    const description = getHomeMetaDescription(47, ["Luzon", "Visayas", "Mindanao"]);
+
+    expect(title).toContain("Philippines Hiking Weather Planner");
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(description).toContain("47 Philippine mountains");
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(getHomeSearchKeywords()).toContain("hiking weather by date");
+    expect(getHomeSearchKeywords()).toContain("uulan ba sa bundok bukas");
   });
 });

@@ -6,6 +6,7 @@ import { RecommendationPill } from "@/components/mountains/recommendation-pill";
 import { RainAmountDisplay } from "@/components/mountains/rain-amount-display";
 import { RainHistoryCard } from "@/components/mountains/rain-history-card";
 import { WeatherDetailsSkeleton, WeatherResultSkeleton } from "@/components/mountains/weather-result-skeleton";
+import { WeatherSourceNote } from "@/components/mountains/weather-source-note";
 import { addDays, differenceInDays, formatISODate, isValidDate } from "@/lib/date";
 import { getWeatherClientCache, setWeatherClientCache } from "@/lib/weather/client-cache";
 import { formatMainForecastCompare, formatReadableDate, formatWindowRainValue, getRainChanceGuidance, getTrailRainImpact, hasSecondaryForecastData, rainAmountLabel, secondaryOpinionHeadline, secondOpinionSubtitle, shouldExplainSecondaryUnavailable } from "@/lib/weather/presentation";
@@ -86,19 +87,19 @@ function resultMessage(result: WeatherCheckResult): string {
   return "Risk looks high. Postponing is safer.";
 }
 
-function forecastTrustLabel(result: WeatherCheckResult): string {
+function forecastConfidenceLabel(result: WeatherCheckResult): string {
   if (result.reliability.estimatedAccuracy >= 85) {
-    return "High trust";
+    return "High";
   }
 
   if (result.reliability.estimatedAccuracy >= 65) {
-    return "Moderate trust";
+    return "Moderate";
   }
 
-  return "Low trust";
+  return "Low";
 }
 
-function forecastTrustTone(result: WeatherCheckResult): string {
+function forecastConfidenceTone(result: WeatherCheckResult): string {
   if (result.reliability.estimatedAccuracy >= 85) {
     return "bg-emerald-100 text-emerald-800";
   }
@@ -112,14 +113,14 @@ function forecastTrustTone(result: WeatherCheckResult): string {
 
 function reliabilityPlainLanguage(result: WeatherCheckResult): string {
   if (result.reliability.estimatedAccuracy >= 85) {
-    return "This forecast is usually reliable for final go or no-go decisions.";
+    return "Near-term forecasts are generally useful for final go/no-go planning.";
   }
 
   if (result.reliability.estimatedAccuracy >= 65) {
-    return "This is useful for planning, but still recheck closer to hike day.";
+    return "Useful for planning, but recheck closer to your hike.";
   }
 
-  return "Use this only as advance guidance. Recheck again near your hike date.";
+  return "Use this only as early planning guidance. Recheck near your hike date.";
 }
 
 function compactReasons(result: WeatherCheckResult): string[] {
@@ -415,7 +416,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
           setResult(cachedResult);
           const decisionLabel = cachedResult.recommendation ?? "Planning outlook";
           setAnnounceMessage(
-            `${decisionLabel}. Forecast trust ${cachedResult.reliability.estimatedAccuracy} percent for ${cachedResult.date}.`,
+            `${decisionLabel}. Forecast confidence ${cachedResult.reliability.estimatedAccuracy} percent for ${cachedResult.date}.`,
           );
           return;
         }
@@ -433,7 +434,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
         setResult(parsed);
         const decisionLabel = parsed.recommendation ?? "Planning outlook";
         setAnnounceMessage(
-          `${decisionLabel}. Forecast trust ${parsed.reliability.estimatedAccuracy} percent for ${parsed.date}.`,
+          `${decisionLabel}. Forecast confidence ${parsed.reliability.estimatedAccuracy} percent for ${parsed.date}.`,
         );
       } catch (caughtError) {
         const message = caughtError instanceof Error ? caughtError.message : "Unable to check weather right now.";
@@ -510,7 +511,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
         <p className="text-[11px] uppercase tracking-[0.18em] text-cyan-100">Weather Check</p>
         <h2 className="mt-2 text-lg font-semibold">Check your hiking date</h2>
         <p className="mt-1 text-sm text-cyan-50/90">
-          Result shows hiking recommendation, forecast trust, and simple risk cards for rain, wind, and feels-like.
+          See a hiking recommendation, forecast confidence, and rain, wind, and feels-like temperature.
         </p>
       </div>
 
@@ -525,7 +526,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
                 <p className="mt-1 text-xs text-slate-500">Exact forecast is day-specific up to 15 days. Longer-range dates use planning outlook and recent history.</p>
               </div>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                {selectedReliability.estimatedAccuracy}% trust
+                {selectedReliability.estimatedAccuracy}% confidence
               </span>
             </div>
             <input
@@ -559,10 +560,11 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
           <WeatherResultSkeleton />
         ) : result ? (
           <div className="mt-4 space-y-3" aria-live="polite" aria-atomic="true">
+            <WeatherSourceNote />
             <article className={`rounded-3xl border p-4 sm:p-5 ${resultTone(result)}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Primary decision</p>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Hike-day outlook</p>
                   <p className="mt-2 text-sm font-medium text-slate-600">{formatReadableDate(result.date)}</p>
                   <h3 className="mt-2 text-xl font-semibold">{resultHeading(result)}</h3>
                   <p className="mt-1 text-sm leading-6 text-slate-700">{resultMessage(result)}</p>
@@ -591,8 +593,8 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
             {result.metrics && metricGuides ? (
               <section className="rounded-2xl border border-slate-200 bg-white p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Weather diagnostics</p>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Main forecast · Open-Meteo</p>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Weather details</p>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">Forecast source · Open-Meteo</p>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <article className={`rounded-2xl border px-3 py-3 ${metricGuides.rainChance.cardClassName}`}>
@@ -610,7 +612,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
 
                   <article className={`rounded-2xl border px-3 py-3 ${metricGuides.rainAmount.cardClassName}`}>
                     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Trail rain</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Expected rain</p>
                       <span className={`inline-flex w-fit items-center rounded-full px-2 py-1 text-[11px] font-semibold leading-none ${metricGuides.rainAmount.pillClassName}`}>
                         {metricGuides.rainAmount.label}
                       </span>
@@ -638,7 +640,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
 
                   <article className={`rounded-2xl border px-3 py-3 ${metricGuides.feelsLike.cardClassName}`}>
                     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Feels like</p>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-slate-500">Feels-like temp</p>
                       <span className={`inline-flex w-fit items-center rounded-full px-2 py-1 text-[11px] font-semibold leading-none ${metricGuides.feelsLike.pillClassName}`}>
                         {metricGuides.feelsLike.label}
                       </span>
@@ -678,14 +680,16 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
             <article className="rounded-2xl border border-slate-200 bg-white p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-slate-900">How reliable</p>
+                  <p className="text-sm font-semibold text-slate-900">Forecast confidence</p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${forecastTrustTone(result)}`}>
-                  {forecastTrustLabel(result)}
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${forecastConfidenceTone(result)}`}>
+                  {forecastConfidenceLabel(result)}
                 </span>
               </div>
-              <p className="mt-2 text-lg font-semibold text-slate-900">{result.reliability.estimatedAccuracy}% forecast trust</p>
-              <p className="mt-1 text-xs leading-5 text-slate-600">{reliabilityPlainLanguage(result)}</p>
+              <p className="mt-2 text-lg font-semibold text-slate-900">{result.reliability.estimatedAccuracy}% estimated forecast confidence</p>
+              <p className="mt-1 text-xs leading-5 text-slate-600">
+                {reliabilityPlainLanguage(result)} This score is not a percentage chance of safe conditions.
+              </p>
             </article>
 
             <section className="rounded-[24px] border border-slate-200/80 bg-[linear-gradient(180deg,#ffffff_0%,#fbfdff_100%)] p-3 shadow-[0_16px_40px_rgba(15,23,42,0.05)]">
@@ -764,7 +768,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
                             />
                           ) : (
                             <>
-                              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Trail rain</p>
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Expected rain</p>
                               <p className="mt-1 text-sm font-semibold text-slate-900">--</p>
                             </>
                           )}

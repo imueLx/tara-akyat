@@ -39,11 +39,8 @@ export function MountainPlanningOutlook({ mountain }: Props) {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-[22px] bg-slate-50 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Best hiking window</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Best months to hike</p>
           <p className="mt-1 text-lg font-semibold tracking-tight text-slate-950">{bestWindow}</p>
-          {orderedBestMonths.length > 1 ? (
-            <p className="mt-2 text-sm leading-6 text-slate-600">{orderedBestMonths.join(", ")}</p>
-          ) : null}
         </div>
         <div className="rounded-[22px] bg-slate-50 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{seasonFeel.eyebrow}</p>

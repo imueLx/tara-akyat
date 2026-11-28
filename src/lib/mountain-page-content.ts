@@ -47,17 +47,49 @@ export function sortMountainBestMonths(months: readonly string[]): string[] {
 }
 
 export function formatMountainMonthWindow(months: readonly string[]): string {
-  const ordered = sortMountainBestMonths(months);
+  const ordered = [...new Set(sortMountainBestMonths(months))];
 
   if (ordered.length === 0) {
     return "Year-round";
+  }
+
+  if (ordered.some((month) => getMonthIndex(month) >= monthOrder.length)) {
+    return ordered.join(", ");
   }
 
   if (ordered.length === 1) {
     return ordered[0];
   }
 
-  return `${ordered[0]} to ${ordered[ordered.length - 1]}`;
+  if (ordered.length === monthOrder.length) {
+    return "Year-round";
+  }
+
+  const gaps = ordered.map((month, index) => {
+    const currentIndex = getMonthIndex(month);
+    const nextIndex = getMonthIndex(ordered[(index + 1) % ordered.length]);
+    return (nextIndex - currentIndex + monthOrder.length) % monthOrder.length;
+  });
+  const discontinuityIndices = gaps.flatMap((gap, index) => (gap > 1 ? [index] : []));
+
+  if (discontinuityIndices.length === 0) {
+    return "Year-round";
+  }
+
+  if (discontinuityIndices.length === 1) {
+    const gapIndex = discontinuityIndices[0];
+    const start = ordered[(gapIndex + 1) % ordered.length];
+    const end = ordered[gapIndex];
+    return `${start} to ${end}`;
+  }
+
+  return ordered.join(", ");
+}
+
+export function formatCompactMountainMonthWindow(months: readonly string[]): string {
+  return formatMountainMonthWindow(months)
+    .replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, (month) => month.slice(0, 3))
+    .replace(/\s+to\s+/g, " - ");
 }
 
 export function getMountainSeasonFeel(months: readonly string[]): MountainSeasonFeel {

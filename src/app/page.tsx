@@ -29,7 +29,7 @@ const featuredMountains = ["mt-ulap", "mt-pulag", "mt-apo", "mt-daraitan"].flatM
 });
 const homeTitle = getHomePageTitle();
 const homeDescription = getHomeMetaDescription(mountainCount, regionNames);
-const homeKeywords = getHomeSearchKeywords(featuredMountains.map((mountain) => mountain.name));
+const homeKeywords = getHomeSearchKeywords();
 const plannerMountains = mountains.map((mountain) => ({
   id: mountain.id,
   name: mountain.name,
@@ -77,28 +77,20 @@ export async function generateMetadata({ searchParams }: Pick<PageProps<"/">, "s
 export default function Home() {
   const faqs = [
     {
-      question: "Anong ginagawa ng Tara Akyat?",
-      answer: `Tara Akyat is a hiking weather checker for ${mountainCount} Philippine mountains across ${regionNames.join(", ")}. You can compare rain chance, wind, and hiking conditions by date before your climb.`,
+      question: "How do I check hiking weather for a Philippine mountain?",
+      answer: `Choose a mountain and hike date to compare rain, wind, and forecast reliability for ${mountainCount} Philippine mountains across ${regionNames.join(", ")}.`,
     },
     {
-      question: "Puwede ba akong mag-check ng weather for different mountains, hindi lang Mt. Ulap?",
-      answer: "Yes. You can check multiple mountains like Mt. Pulag, Mt. Apo, Mt. Daraitan, Mt. Batulao, and many more. The site is meant for broad Philippine mountain weather checking, not just one trail.",
+      question: "Uulan ba sa bundok bukas?",
+      answer: "Piliin ang bundok at hike date para makita ang rain chance, expected rain, at forecast confidence for that location. Mountain weather can change quickly, kaya i-check ulit bago bumiyahe.",
     },
     {
-      question: "Kung search ko ay 'uulan ba bukas' or 'safe ba mag-hike bukas', bagay ba ito dito?",
-      answer: "Yes. Pick your mountain and target date first, then use the result as your hike-specific answer. That is more useful than a generic city forecast because mountain conditions can change fast with elevation, wind, and local rain patterns.",
+      question: "Safe ba mag-hike sa date na pinili ko?",
+      answer: "The planner highlights weather risks like rain and wind, but it is not an official safety clearance. Check local advisories, access, and trail conditions before your hike.",
     },
     {
-      question: "Puwede ba akong mag-check ng date sa Mt. Ulap, Mt. Pulag, o ibang bundok sa app?",
-      answer: "Yes. Choose any supported mountain, then set your target date to check that specific hike day. This works for Mt. Ulap, Mt. Pulag, Mt. Apo, Mt. Batulao, Mt. Daraitan, and the rest of the mountain list in the app.",
-    },
-    {
-      question: "Kailan pinaka-useful mag-check ng hiking weather?",
-      answer: "The most useful time is usually a few days before your hike, when day-level forecasts are more reliable. For far-ahead dates, use the result as planning guidance and recheck closer to the actual climb.",
-    },
-    {
-      question: "Best months for hiking sa Pilipinas?",
-      answer: "It depends on the mountain, region, and season. Each mountain page includes best months to hike, but you should still check the actual weather forecast for your target date before going.",
+      question: "What are the best months to hike in the Philippines?",
+      answer: "The best months vary by mountain, region, and season. Each mountain guide includes its typical hiking months; check the forecast for your specific date as well.",
     },
   ] as const;
 
@@ -194,88 +186,44 @@ export default function Home() {
         }}
       />
 
-      <div className="mb-6 rounded-[24px] border border-border bg-card/90 px-4 py-5 shadow-[0_12px_28px_rgba(15,23,42,0.04)] sm:px-6 sm:py-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">Tara Akyat</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Philippines hiking planner
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
-          Plan safer hikes across {regionNames.join(", ")}. Compare beginner mountains, pick your date, and get a hike-specific weather read before you go.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            href="/difficulty/beginner"
-            className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 transition hover:border-sky-300 hover:bg-sky-100"
-          >
-            Beginner hikes in the Philippines
-          </Link>
-          <Link
-            href="/mountains"
-            className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-slate-300"
-          >
-            Browse all {mountainCount} mountains
-          </Link>
-        </div>
-      </div>
-
       <Suspense fallback={<HomePlannerShell mountainCount={plannerMountains.length} />}>
         <HomePlannerQueryBridge mountains={plannerMountains} />
       </Suspense>
 
-      <section className="mt-6 grid gap-3 lg:grid-cols-3">
-        <article className="rounded-[22px] border border-border bg-card px-4 py-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">How it works</p>
-          <h2 className="mt-1 text-base font-semibold tracking-tight text-foreground">Search, date, check</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Use the mountain finder above, set your hike date, then compare rain, wind, and temperature for that specific trail day.
-          </p>
-        </article>
-        <article className="rounded-[22px] border border-border bg-card px-4 py-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Forecast trust</p>
-          <h2 className="mt-1 text-base font-semibold tracking-tight text-foreground">Know what the date means</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Near-term dates are better for go or no-go calls. Farther dates shift into planning outlook and historical context.
-          </p>
-        </article>
-        <article className="rounded-[22px] border border-border bg-card px-4 py-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Mountain guides</p>
-          <h2 className="mt-1 text-base font-semibold tracking-tight text-foreground">Go deeper before the trip</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Open full guides for best months, difficulty, references, and trail notes after you shortlist a mountain.
-          </p>
-        </article>
-      </section>
-
-      <section className="mt-5 rounded-[22px] border border-border bg-card px-4 py-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)] sm:px-5">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mt-8 border-t border-border pt-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Popular guides</p>
-            <h2 className="mt-1 text-base font-semibold tracking-tight text-foreground sm:text-lg">Start with a well-known climb</h2>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Mountain guides</p>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground sm:text-xl">Popular Philippine hikes</h2>
           </div>
-          <Link href="/mountains" className="text-sm font-semibold text-sky-700 transition hover:text-sky-800">
-            Browse all {mountainCount} mountains
-          </Link>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/difficulty/beginner" className="text-sm font-semibold text-sky-700 transition hover:text-sky-800">
+              Beginner hikes
+            </Link>
+            <Link href="/mountains" className="text-sm font-semibold text-sky-700 transition hover:text-sky-800">
+              Browse all {mountainCount} mountains
+            </Link>
+          </div>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {featuredMountains.map((mountain) => (
             <Link
               key={mountain.id}
               href={`/mountains/${mountain.slug}`}
-              className="rounded-[18px] border border-border bg-secondary/30 px-4 py-4 transition hover:border-sky-200 hover:bg-sky-50/50"
+              className="group rounded-xl border-b border-border px-3 py-3 transition hover:bg-card/70 sm:rounded-xl sm:border sm:border-transparent sm:hover:border-border"
             >
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {mountain.province}, {mountain.region}
               </p>
-              <h3 className="mt-2 text-base font-semibold tracking-tight text-foreground">{mountain.name}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{mountain.summary}</p>
+              <h3 className="mt-1 text-base font-semibold tracking-tight text-foreground group-hover:text-sky-700">{mountain.name}</h3>
+              <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">{mountain.summary}</p>
             </Link>
           ))}
         </div>
       </section>
 
       <FaqSection
-        title="Quick hiking weather FAQ"
-        description="Short answers for common trip-planning questions."
+        title="Hiking weather questions"
         faqs={faqs}
       />
     </PageShell>

@@ -191,7 +191,7 @@ export default async function MountainPage({ params }: PageProps<"/mountains/[sl
                 <dd className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">{mountain.elevation_m.toLocaleString()} m</dd>
               </div>
               <div className="rounded-[22px] bg-slate-50 px-4 py-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Best window</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Best months</dt>
                 <dd className="mt-1 text-lg font-semibold tracking-tight text-slate-950">{bestWindow}</dd>
               </div>
             </dl>

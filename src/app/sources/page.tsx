@@ -158,7 +158,7 @@ export default function SourcesPage() {
         </div>
       </SectionCard>
       <SectionCard className="mt-5">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">Related trust pages</h2>
+        <h2 className="text-base font-semibold tracking-tight text-foreground">More about this site</h2>
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <Link href="/about" className="rounded-[18px] border border-border bg-secondary px-4 py-4 transition hover:border-slate-300 hover:bg-card">
             <h3 className="text-sm font-semibold text-foreground">About Tara Akyat</h3>

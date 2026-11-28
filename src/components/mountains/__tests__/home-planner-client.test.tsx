@@ -236,6 +236,10 @@ describe("HomePlannerClient", () => {
       expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
 
+    await waitFor(() => {
+      expect(screen.getByText(/Weather data:/)).toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByRole("button", { name: /Second opinion/i }));
 
     await waitFor(() => {

@@ -190,10 +190,15 @@ describe("DateWeatherChecker", () => {
     await waitFor(() => {
       expect(screen.getByText("Good")).toBeInTheDocument();
       expect(screen.getByText(/Weather looks stable for hiking/)).toBeInTheDocument();
+      expect(screen.getByText(/Forecast confidence 90 percent/)).toBeInTheDocument();
       expect(screen.getByText(/Good day for hiking/)).toBeInTheDocument();
       expect(screen.getByText(/Exact forecast is day-specific up to 15 days/)).toBeInTheDocument();
       expect(screen.getByText(/Why this result/)).toBeInTheDocument();
-      expect(screen.getAllByText(/How reliable/).length).toBeGreaterThan(0);
+      expect(screen.getByText("Forecast confidence")).toBeInTheDocument();
+      expect(screen.getByText(/Weather data:/)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Sources and limits" })).toHaveAttribute("href", "/methodology");
+      expect(screen.getByText(/not a percentage chance of safe conditions/)).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: /Expected rain impact: 0 out of 5/ })).toBeInTheDocument();
       expect(screen.getByText("Dry")).toBeInTheDocument();
       expect(screen.getByText("None")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Second opinion/i })).toHaveAttribute("aria-expanded", "false");

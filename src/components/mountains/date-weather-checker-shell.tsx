@@ -12,7 +12,7 @@ export function DateWeatherCheckerShell() {
         <p className="text-[11px] uppercase tracking-[0.18em] text-cyan-100">Weather Check</p>
         <h2 className="mt-2 text-lg font-semibold">Check your hiking date</h2>
         <p className="mt-1 text-sm text-cyan-50/90">
-          Result shows hiking recommendation, forecast trust, and simple risk cards for rain, wind, and feels-like.
+          See a hiking recommendation, forecast confidence, and rain, wind, and feels-like temperature.
         </p>
       </div>
 
