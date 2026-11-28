@@ -562,6 +562,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
   const [date, setDate] = useState(startingDate);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WeatherCheckResult | null>(null);
+  const [resultMountainId, setResultMountainId] = useState<string | null>(null);
   const [details, setDetails] = useState<WeatherCheckDetails | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
@@ -735,6 +736,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
 
       if (cachedResult) {
         setResult(cachedResult);
+        setResultMountainId(mountain.id);
         const verdict = cachedResult.recommendation ?? "Planning outlook";
         setAnnounceMessage(`${verdict}. Forecast confidence ${cachedResult.reliability.estimatedAccuracy} percent.`);
         requestAnimationFrame(() => {
@@ -755,6 +757,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
       const parsed = data as WeatherCheckResult;
       setWeatherClientCache("check", cacheParts, parsed);
       setResult(parsed);
+      setResultMountainId(mountain.id);
       const verdict = parsed.recommendation ?? "Planning outlook";
       setAnnounceMessage(`${verdict}. Forecast confidence ${parsed.reliability.estimatedAccuracy} percent.`);
       requestAnimationFrame(() => {
@@ -764,6 +767,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
       });
     } catch (caughtError) {
       setResult(null);
+      setResultMountainId(null);
       const message = caughtError instanceof Error ? caughtError.message : "Unable to check weather right now.";
       setError(message);
       setAnnounceMessage(message);
@@ -777,6 +781,37 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
       });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function shareHikePlan() {
+    if (!selectedMountain || !hasSelectedDate) {
+      return;
+    }
+
+    const url = new URL(selectedMountainHref, window.location.origin).toString();
+    const shareData = {
+      title: `${selectedMountain.name} hike plan`,
+      text: `Hiking weather plan for ${selectedMountain.name} on ${formatReadableDate(date)}.`,
+      url,
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (caughtError) {
+        if (caughtError instanceof Error && caughtError.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Hike plan link copied.");
+    } catch {
+      toast.error("Could not copy the hike plan link. Please copy the page address from your browser.");
     }
   }
 
@@ -1114,12 +1149,23 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
                 )}
               </div>
             </div>
-            <Link
-              href={selectedMountainHref}
-              className="hidden rounded-2xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-sm transition hover:bg-secondary sm:inline-flex"
-            >
-              Full details
-            </Link>
+            <div className="flex items-center gap-2">
+              {result && result.date === date && resultMountainId === selectedMountain?.id && hasSelectedDate ? (
+                <button
+                  type="button"
+                  onClick={() => void shareHikePlan()}
+                  className="rounded-2xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary sm:text-sm"
+                >
+                  Share plan
+                </button>
+              ) : null}
+              <Link
+                href={selectedMountainHref}
+                className="hidden rounded-2xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-sm transition hover:bg-secondary sm:inline-flex"
+              >
+                Full details
+              </Link>
+            </div>
           </div>
 
           {error ? <p className="mb-4 rounded-2xl bg-rose-50 px-3 py-3 text-sm text-rose-700">{error}</p> : null}
@@ -1128,7 +1174,7 @@ export function HomePlannerClient({ mountains, initialDate }: Props) {
             <WeatherResultSkeleton className="space-y-3" label="Checking hiking weather" />
           ) : result ? (
             <div className="space-y-4" aria-live="polite" aria-atomic="true">
-              <WeatherSourceNote />
+              <WeatherSourceNote checkedAt={result.checkedAt} mode={result.mode} />
               <article ref={primaryDecisionRef} className={`overflow-hidden rounded-[22px] border p-5 shadow-sm ${cardTone(result)}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">

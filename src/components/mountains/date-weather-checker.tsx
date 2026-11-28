@@ -560,7 +560,7 @@ export function DateWeatherChecker({ lat, lon, initialDate }: Props) {
           <WeatherResultSkeleton />
         ) : result ? (
           <div className="mt-4 space-y-3" aria-live="polite" aria-atomic="true">
-            <WeatherSourceNote />
+            <WeatherSourceNote checkedAt={result.checkedAt} mode={result.mode} />
             <article className={`rounded-3xl border p-4 sm:p-5 ${resultTone(result)}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>

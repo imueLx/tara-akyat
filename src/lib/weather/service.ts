@@ -46,9 +46,11 @@ async function getCheckResultUncached(lat: number, lon: number, date: string): P
   if (daysAhead > MAX_FORECAST_DAYS) {
     const climate = await fetchClimateGuidance(lat, lon, date);
     const selected = getSelectedReliability(daysAhead);
+    const checkedAt = new Date().toISOString();
 
     return {
       date,
+      checkedAt,
       mode: "climate",
       recommendation: null,
       actionable: false,
@@ -88,9 +90,11 @@ async function getCheckResultUncached(lat: number, lon: number, date: string): P
     reasons.push("Forecast confidence is lower beyond the next 7 days.");
   }
   const selected = getSelectedReliability(daysAhead);
+  const checkedAt = new Date().toISOString();
 
   return {
     date,
+    checkedAt,
     mode: "forecast",
     recommendation: scored.recommendation,
     actionable: true,
@@ -119,7 +123,7 @@ export async function getCheckResult(lat: number, lon: number, date: string): Pr
 
   return unstable_cache(
     async () => getCheckResultUncached(lat, lon, date),
-    ["weather-check", latKey, lonKey, date],
+    ["weather-check-v2", latKey, lonKey, date],
     { revalidate: WEATHER_CHECK_REVALIDATE_SECONDS },
   )();
 }

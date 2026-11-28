@@ -118,6 +118,7 @@ export interface ForecastReliability {
 
 export interface WeatherCheckResult {
   date: string;
+  checkedAt?: string;
   mode: "forecast" | "climate";
   recommendation: RecommendationLevel | null;
   actionable: boolean;

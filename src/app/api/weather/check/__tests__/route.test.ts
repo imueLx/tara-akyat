@@ -61,6 +61,7 @@ describe("GET /api/weather/check", () => {
     const response = await GET(request);
     const body = (await response.json()) as {
       mode: string;
+      checkedAt: string;
       recommendation: string | null;
       actionable: boolean;
       reliability: { selectedLabel: string };
@@ -69,6 +70,7 @@ describe("GET /api/weather/check", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Server-Timing")).toMatch(/app;dur=/);
     expect(body.mode).toBe("forecast");
+    expect(Number.isNaN(Date.parse(body.checkedAt))).toBe(false);
     expect(body.recommendation).toBe("Good");
     expect(body.actionable).toBe(true);
     expect(body.reliability.selectedLabel).toBeTruthy();
@@ -103,6 +105,7 @@ describe("GET /api/weather/check", () => {
     const response = await GET(request);
     const body = (await response.json()) as {
       mode: string;
+      checkedAt: string;
       actionable: boolean;
       climate: unknown;
       reasons: string[];
@@ -111,6 +114,7 @@ describe("GET /api/weather/check", () => {
 
     expect(response.status).toBe(200);
     expect(body.mode).toBe("climate");
+    expect(Number.isNaN(Date.parse(body.checkedAt))).toBe(false);
     expect(body.actionable).toBe(false);
     expect(body.climate).toBeTruthy();
     expect(body.reliability.selectedLabel).toBe("23-day");

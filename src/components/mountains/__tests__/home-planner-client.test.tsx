@@ -51,6 +51,7 @@ const originalScrollTo = window.scrollTo;
 
 const climatePayload = {
   date: "2026-04-30",
+  checkedAt: "2026-04-29T12:00:00.000Z",
   mode: "climate",
   recommendation: null,
   actionable: false,
@@ -222,6 +223,8 @@ describe("HomePlannerClient", () => {
       callback(0);
       return 1;
     });
+    const clipboardWriteText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: clipboardWriteText } });
     window.scrollTo = vi.fn();
     const fetchSpy = vi
       .spyOn(global, "fetch")
@@ -238,6 +241,14 @@ describe("HomePlannerClient", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Weather data:/)).toBeInTheDocument();
+      expect(screen.getByText(/Planning data checked .* PH time\. Recheck close to departure/)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Share plan" }));
+    await waitFor(() => {
+      expect(clipboardWriteText).toHaveBeenCalledWith(
+        expect.stringContaining("/mountains/mt-ulap?date=2026-04-30"),
+      );
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Second opinion/i }));
@@ -253,6 +264,11 @@ describe("HomePlannerClient", () => {
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(fetchSpy).toHaveBeenLastCalledWith("/api/weather/check/details?lat=16.4&lon=120.6&date=2026-04-30");
+
+    fireEvent.change(screen.getByLabelText(/Pick your hike date/), {
+      target: { value: "2026-05-01" },
+    });
+    expect(screen.queryByRole("button", { name: "Share plan" })).not.toBeInTheDocument();
   });
 
   it("loads more details only once for repeated show or hide toggles", async () => {

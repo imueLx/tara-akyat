@@ -17,7 +17,6 @@ import {
   buildMountainJsonLd,
   formatMountainMonthWindow,
   getMountainFaqs,
-  sortMountainBestMonths,
 } from "@/lib/mountain-page-content";
 import { getRelatedMountains } from "@/lib/mountain-taxonomy";
 import { getMountainBySlug, getMountains, getTipsByMountainId } from "@/lib/mountains";
@@ -91,16 +90,12 @@ export default async function MountainPage({ params }: PageProps<"/mountains/[sl
   const tips = getTipsByMountainId(mountain.id);
   const relatedMountains = getRelatedMountains(mountain);
   const faqs = getMountainFaqs(mountain);
-  const orderedBestMonths = sortMountainBestMonths(mountain.best_months);
-  const bestWindow = formatMountainMonthWindow(orderedBestMonths);
+  const bestWindow = formatMountainMonthWindow(mountain.best_months);
   const pageUrl = absoluteUrl(`/mountains/${mountain.slug}`);
   const pageTitle = getMountainPageTitle(mountain);
   const pageDescription = getMountainMetaDescription(mountain);
   const imageUrl = absoluteUrl(mountain.image_url || DEFAULT_OG_IMAGE_PATH);
   const homeUrl = absoluteUrl("/");
-  const planningNote = orderedBestMonths.length
-    ? `${mountain.name} is usually better planned around ${bestWindow}. Use the date checker above before locking in your hike.`
-    : `${mountain.name} is still best treated as a date-by-date planning decision, because mountain conditions can change a lot from one week to the next.`;
   const difficultyNote =
     mountain.difficulty_source_note ??
     "This score is a mountain-level estimate. Route condition, season, weather, and closures can make the actual hike easier or harder.";
@@ -217,7 +212,7 @@ export default async function MountainPage({ params }: PageProps<"/mountains/[sl
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Before you go</p>
-            <h2 className="mt-1 text-base font-semibold tracking-tight text-slate-950 sm:text-lg">One quick planning note for {mountain.name}</h2>
+            <h2 className="mt-1 text-base font-semibold tracking-tight text-slate-950 sm:text-lg">Confirm local trail updates</h2>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
@@ -234,9 +229,8 @@ export default async function MountainPage({ params }: PageProps<"/mountains/[sl
             </Link>
           </div>
         </div>
-        <p className="mt-3 text-sm leading-6 text-slate-600">{planningNote}</p>
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          Use the forecast on this page for the exact hike date, then check the methodology and sources if you want the deeper details behind the guidance.
+        <p className="mt-3 text-sm leading-6 text-slate-600">
+          Weather forecasts do not show current closures, access rules, or all trail conditions. Confirm these with a local guide, organizer, or park office before departure.
         </p>
       </section>
       {relatedMountains.length > 0 ? (

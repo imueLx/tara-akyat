@@ -23,6 +23,7 @@ afterEach(() => {
 describe("DateWeatherChecker", () => {
   const mockPayload = {
     date: "2026-03-25",
+    checkedAt: "2026-03-24T18:00:00.000Z",
     mode: "forecast",
     recommendation: "Good",
     actionable: true,
@@ -196,6 +197,7 @@ describe("DateWeatherChecker", () => {
       expect(screen.getByText(/Why this result/)).toBeInTheDocument();
       expect(screen.getByText("Forecast confidence")).toBeInTheDocument();
       expect(screen.getByText(/Weather data:/)).toBeInTheDocument();
+      expect(screen.getByText(/Forecast checked .* PH time\. Recheck close to departure/)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Sources and limits" })).toHaveAttribute("href", "/methodology");
       expect(screen.getByText(/not a percentage chance of safe conditions/)).toBeInTheDocument();
       expect(screen.getByRole("img", { name: /Expected rain impact: 0 out of 5/ })).toBeInTheDocument();
